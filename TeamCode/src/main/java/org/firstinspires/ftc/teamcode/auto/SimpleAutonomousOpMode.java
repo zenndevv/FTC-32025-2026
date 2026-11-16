@@ -14,9 +14,8 @@ public class SimpleAutonomousOpMode extends LinearOpMode {
     private DcMotor backLeft;
     private DcMotor backRight;
 
-    // How long each move lasts, in milliseconds.
-    private static final long FORWARD_MS = 100;  // 0.1 seconds
-    private static final long LEFT_MS = 500;     // 0.5 seconds
+    // How long the move lasts, in milliseconds.
+    private static final long FORWARD_MS = 1000;  // 1.5 seconds
     private static final double POWER = 1.0;
 
     @Override
@@ -44,14 +43,9 @@ public class SimpleAutonomousOpMode extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            // Forward for 0.1 seconds
+            // Forward for 1.5 seconds
             setDrivePower(POWER, POWER, POWER, POWER);
             sleep(FORWARD_MS);
-
-            // Left (strafe) for 0.5 seconds:
-            // front-left and back-right spin backward, front-right and back-left spin forward
-            setDrivePower(-POWER, POWER, POWER, -POWER);
-            sleep(LEFT_MS);
 
             // Stop
             setDrivePower(0, 0, 0, 0);
