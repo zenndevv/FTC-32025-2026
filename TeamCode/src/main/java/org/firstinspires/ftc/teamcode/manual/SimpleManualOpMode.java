@@ -20,8 +20,8 @@ public class SimpleManualOpMode extends LinearOpMode {
     private static final double MAX_STEP = 0.1;
     // The spiral outtake (shooter) starts at this power and runs the whole time the TeleOp is
     // active. Dpad up / down on gamepad 1 change it by POWER_STEP.
-    private static final double START_OUTTAKE_POWER = 0.85;
-    private static final double POWER_STEP = 0.05;
+    private static final double START_OUTTAKE_POWER = 0.7;
+    private static final double POWER_STEP = 0.1;
     // Stick values smaller than this are ignored (stick drift).
     private static final double DEADBAND = 0.05;
 
@@ -35,28 +35,38 @@ public class SimpleManualOpMode extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
-        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
-        backRight.setDirection(DcMotorSimple.Direction.FORWARD);
+        // two motors on one of the sides (right) must be reversed
+        // since the motors are facing opposite directions
+        frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        // transfer and outtake (to be configured)
         spiralOuttake.setDirection(DcMotorSimple.Direction.FORWARD);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        // simple brake behavior
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // more simple brake behavior
         spiralOuttake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // set run mode to run without encoder
         frontLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         frontRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        // set run mode to run without encoder
         spiralOuttake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        // telemetry
         telemetry.addLine("ready!");
         telemetry.update();
 
@@ -71,28 +81,36 @@ public class SimpleManualOpMode extends LinearOpMode {
         double lastTurn = 0;
 
         while (opModeIsActive()) {
-            // Dpad up: +0.05 power, dpad down: -0.05 power (one step per press)
             boolean dpadUp = gamepad1.dpad_up;
             boolean dpadDown = gamepad1.dpad_down;
 
-            if (dpadUp && !lastDpadUp) {
+            boolean shouldCycleUp = (dpadUp && !lastDpadUp);
+            boolean shouldCycleDown = (dpadDown && !lastDpadDown);
+            boolean powerIsNotAtLimit = (outtakePower != 0 && outtakePower != 1);
+
+            // increase / decrease power if possible and dpad pressed
+            if (shouldCycleUp && powerIsNotAtLimit)
+            {
                 outtakePower += POWER_STEP;
             }
-            if (dpadDown && !lastDpadDown) {
+            if (shouldCycleDown && powerIsNotAtLimit)
+            {
                 outtakePower -= POWER_STEP;
             }
 
+            // we use lastDpadUp to prevent multiple inputs being registered
+            // with one input
             lastDpadUp = dpadUp;
             lastDpadDown = dpadDown;
 
-            // Keep it between 0 and 1, and round off small floating-point drift
-            outtakePower = Math.max(0.0, Math.min(1.0, outtakePower));
-            outtakePower = Math.round(outtakePower * 100.0) / 100.0;
+// removed, should not be necessary with new changes since outtakePower must always be of .1 (may be changed later)
+//            // Keep it between 0 and 1, and round off small floating-point drift
+//            outtakePower = Math.max(0.0, Math.min(1.0, outtakePower));
+//            outtakePower = Math.round(outtakePower * 100.0) / 100.0;
 
-            // Spiral outtake (shooter) always spinning
+            // set spiral outtake power
             spiralOuttake.setPower(outtakePower);
 
-            // Deadband and squaring, then limit how fast each value can change
             double forward = ramp(shape(-gamepad1.left_stick_y), lastForward, MAX_STEP);
             double strafe = ramp(shape(gamepad1.left_stick_x), lastStrafe, MAX_STEP);
             double turn = ramp(shape(gamepad1.right_stick_x), lastTurn, MAX_STEP);
