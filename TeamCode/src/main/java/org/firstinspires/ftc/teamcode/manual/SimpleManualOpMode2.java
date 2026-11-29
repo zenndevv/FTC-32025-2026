@@ -21,17 +21,14 @@ public class SimpleManualOpMode2 extends LinearOpMode {
     private DcMotor intake;
     private DcMotor transfer;
 
-    // Largest change in drive power per loop. Lower = smoother but slower to respond.
     private static final double MAX_STEP = 0.1;
-    // The spiral outtake (shooter) starts at this power and runs the whole time the TeleOp is
-    // active. Dpad up / down on gamepad 1 change it by POWER_STEP.
     private static final double START_OUTTAKE_POWER = 0.7;
     private static final double POWER_STEP = 0.1;
-    // Stick values smaller than this are ignored (stick drift).
     private static final double DEADBAND = 0.05;
 
     @Override
     public void runOpMode() throws InterruptedException {
+        // initialize hardware map
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         frontRight = hardwareMap.get(DcMotor.class, "frontRight");
         backLeft = hardwareMap.get(DcMotor.class, "backLeft");
@@ -40,36 +37,39 @@ public class SimpleManualOpMode2 extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
-        // two motors on one of the sides (right) must be reversed
-        // since the motors are facing opposite directions
-        frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
-        backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        /*
+        * todo:
+        *  - configure movement and intake/outtake directions to match hardware
+        *
+        * */
+        {
+            frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+            backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+            frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+            backRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        // transfer and outtake (to be configured)
-        spiralOuttake.setDirection(DcMotorSimple.Direction.FORWARD);
-        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+            spiralOuttake.setDirection(DcMotorSimple.Direction.FORWARD);
+            transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+        }
 
-        // simple brake behavior
-        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        // set some basic configuration for the dc motors
+        {
+            frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // more simple brake behavior
-        spiralOuttake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            spiralOuttake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // set run mode to run without encoder
-        frontLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            frontLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            frontRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        // set run mode to run without encoder
-        spiralOuttake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            spiralOuttake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
 
         // telemetry
         telemetry.addLine("ready!");
@@ -80,10 +80,6 @@ public class SimpleManualOpMode2 extends LinearOpMode {
         double outtakePower = START_OUTTAKE_POWER;
         boolean lastDpadUp = false;
         boolean lastDpadDown = false;
-
-        double lastForward = 0;
-        double lastStrafe = 0;
-        double lastTurn = 0;
 
         while (opModeIsActive()) {
             boolean dpadUp = gamepad1.dpad_up;
