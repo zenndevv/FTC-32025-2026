@@ -15,19 +15,10 @@ public class LinearManualOpMode extends LinearOpModeBase {
     @Override
     public void runOpMode()
     {
-        initMotors();
+        initAllMotors();
         setDefaultBrakeMode();
         setDefaultEncoderMode();
-
-        // set motor directions (must change later to match robot)
-        frontLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        // set motor directions (must change later to match robot)
-        outtakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        setDefaultMotorDirections();
 
         // telemetry
         telemetry.addLine("ready!");
@@ -65,8 +56,8 @@ public class LinearManualOpMode extends LinearOpModeBase {
             // do not use any extra fine tuning to change how fast it moves, movement
             // is fully controlled by the stick height
             double forward = SharedCode.shape(-gamepad1.left_stick_y);
-            double strafe = SharedCode.shape(-gamepad1.left_stick_y);
-            double turn = SharedCode.shape(-gamepad1.left_stick_y);
+            double strafe = SharedCode.shape(gamepad1.left_stick_x);
+            double turn = SharedCode.shape(gamepad1.right_stick_x);
 
             double frontLeftPower = forward + strafe + turn;
             double frontRightPower = forward - strafe - turn;
@@ -86,24 +77,24 @@ public class LinearManualOpMode extends LinearOpModeBase {
             backLeftMotor.setPower(backLeftPower / maxPower);
             backRightMotor.setPower(backRightPower / maxPower);
 
-            // left trigger -> intake + transfer
-            if (gamepad1.left_trigger >= 0.3)
-            {
-                intakeMotor.setPower(1);
-                transferMotor.setPower(1);
-            } else {
-                intakeMotor.setPower(0);
-                transferMotor.setPower(0);
-            }
-
-            // right trigger -> shooter
-            if (gamepad1.right_trigger > 0.4)
-            {
-                // set outtake power
-                outtakeMotor.setPower(outtakePower);
-            } else {
-                outtakeMotor.setPower(0);
-            }
+//            // left trigger -> intake + transfer
+//            if (gamepad1.left_trigger >= 0.3)
+//            {
+//                intakeMotor.setPower(1);
+//                transferMotor.setPower(1);
+//            } else {
+//                intakeMotor.setPower(0);
+//                transferMotor.setPower(0);
+//            }
+//
+//            // right trigger -> shooter
+//            if (gamepad1.right_trigger >= 0.3)
+//            {
+//                // set outtake power
+//                outtakeMotor.setPower(outtakePower);
+//            } else {
+//                outtakeMotor.setPower(0);
+//            }
 
             telemetry.addData("Drive", "Forward %.2f  Strafe %.2f  Turn %.2f",
                     forward, strafe, turn);

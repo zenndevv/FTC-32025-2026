@@ -49,9 +49,9 @@ public class SharedCode {
         self.backLeftMotor.setPower(0);
         self.backRightMotor.setPower(0);
 
-        self.intakeMotor.setPower(0);
-        self.transferMotor.setPower(0);
-        self.outtakeMotor.setPower(0);
+//        self.intakeMotor.setPower(0);
+//        self.transferMotor.setPower(0);
+//        self.outtakeMotor.setPower(0);
     }
 
     public static double shape(double x)

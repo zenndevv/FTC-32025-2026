@@ -18,19 +18,10 @@ public class SquaredManualOpMode extends LinearOpModeBase {
     @Override
     public void runOpMode()
     {
-        initMotors();
+        initAllMotors();
         setDefaultBrakeMode();
         setDefaultEncoderMode();
-
-        // set motor directions (must change later to match robot)
-        frontLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        // set motor directions (must change later to match robot)
-        outtakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        setDefaultMotorDirections();
 
         // telemetry
         telemetry.addLine("ready!");
@@ -121,7 +112,7 @@ public class SquaredManualOpMode extends LinearOpModeBase {
             }
 
             // right trigger -> shooter
-            if (gamepad1.right_trigger > 0.4)
+            if (gamepad1.right_trigger >= 0.3)
             {
                 // set outtake power
                 outtakeMotor.setPower(outtakePower);
