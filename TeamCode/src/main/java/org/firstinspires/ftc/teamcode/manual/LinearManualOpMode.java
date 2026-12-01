@@ -41,11 +41,11 @@ public class LinearManualOpMode extends LinearOpModeBase {
             // increase / decrease power if possible and dpad pressed
             if (shouldCycleUp && powerIsNotAtLimit)
             {
-                outtakePower += POWER_STEP;
+                outtakePower = Math.min(1.0, outtakePower + POWER_STEP);
             }
             if (shouldCycleDown && powerIsNotAtLimit)
             {
-                outtakePower -= POWER_STEP;
+                outtakePower = Math.max(0.0, outtakePower - POWER_STEP);
             }
 
             // we use lastDpadUp to prevent multiple inputs being registered
